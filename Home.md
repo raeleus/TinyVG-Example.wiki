@@ -85,6 +85,8 @@ public void render() {
 
 You can even plug it into an animation class.
 
+[explosion.zip](https://github.com/raeleus/TinyVG-Example/files/8500291/explosion.zip)
+
 ```java
 private TinyVGShapeDrawer drawer;
 private Viewport viewport = new ScreenViewport();
@@ -121,6 +123,8 @@ public void render() {
 }
 ```
 
+![lightning](https://user-images.githubusercontent.com/12948924/163683387-df7aee86-d5f2-40e7-a05e-a867786dbdb3.gif)
+
 Remember that I said TinyVG rendering is expensive? Yes, it’s going to cost you a draw call for every line you render. Not just every image. Every. Line. That is definitely going to add up. You can limit some of the cost by disabling clip based on tvg size.
 
 ```java
@@ -129,7 +133,7 @@ tvg.setClipBasedOnTVGSize(false);
 
 That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job (tool and toolbox video). For a simple frame by frame animation, I would use Sprite and Animation. For complicated animations with skins, tracks, and events I would use Spine. For basic UI elements, TenPatch. For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
 
-
+![toolbox](https://user-images.githubusercontent.com/12948924/163683527-7e4a5232-1ca3-441e-9a5a-34a08e1e0e28.gif)
 
 ## Scene2D
 
