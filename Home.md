@@ -4,7 +4,11 @@ Vector art. It’s very much like a martial art, except that it involves graphic
 
 ![segall_1 3 1](https://user-images.githubusercontent.com/12948924/163681151-695a0184-e4ff-4878-b963-caeb16dfb167.jpg)
 
-Ahh yes, most of you are familiar with the SVG format as a way to save vector graphics from Illustrator, Inkscape, and the like. You also should know that libGDX famously does not have a way to render SVG files. That’s a shame because it solves the problem of scaling. When you scale up a raster or texture based image, you get some blurriness. That might not be a problem for the screen you’re developing from, but think about all the different types of screens and devices there are out there: 4K, 8K, Retina, hiDPI. The trend is for bigger screens AND higher resolutions on small ones.
+Ahh yes, most of you are familiar with the SVG format as a way to save vector graphics from Illustrator, Inkscape, and the like. You also should know that libGDX famously does not have a way to render SVG files. That’s a shame because it solves the problem of scaling. When you scale up a raster or texture based image, you get some blurriness.
+
+![image](https://user-images.githubusercontent.com/12948924/163683613-b169b716-9b5c-45e8-a9bf-012ed55bab2b.png)
+
+That might not be a problem for the screen you’re developing from, but think about all the different types of screens and devices there are out there: 4K, 8K, Retina, hiDPI. The trend is for bigger screens AND higher resolutions on small ones.
 
 ![YouTube Thumbnail](https://user-images.githubusercontent.com/12948924/163681222-e79f1b42-7e49-42ff-9552-6820e11edc06.jpg)
 
@@ -131,16 +135,100 @@ Remember that I said TinyVG rendering is expensive? Yes, it’s going to cost yo
 tvg.setClipBasedOnTVGSize(false);
 ```
 
-That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job (tool and toolbox video). For a simple frame by frame animation, I would use Sprite and Animation. For complicated animations with skins, tracks, and events I would use Spine. For basic UI elements, TenPatch. For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
+That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job. For a simple frame by frame animation, I would use Sprite and Animation. For complicated animations with skins, tracks, and events I would use Spine. For basic UI elements, TenPatch. For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
 
 ![toolbox](https://user-images.githubusercontent.com/12948924/163683527-7e4a5232-1ca3-441e-9a5a-34a08e1e0e28.gif)
 
 ## Scene2D
 
-So, to implement TinyVG in your Scene2D UI menus, you’ll need to use the TinyVGDrawable. Constructing one is very simple. Just make your TinyVG instance and pass in the ShapeDrawer. You can now use this Drawable in any sort of widget you want. Place it in an Image class if it’s a logo. You can make it a background for a table. Or use it in any number of crazy ways.
+So, to implement TinyVG in your Scene2D UI menus, you’ll need to use the TinyVGDrawable. Constructing one is very simple. Just make your TinyVG instance and pass in the ShapeDrawer. You can now use this Drawable in any sort of widget you want. Place it in an Image class if it’s a logo.
+
+```java
+@Override
+public void create() {
+    spriteBatch = new SpriteBatch();
+    viewport = new ScreenViewport();
+    drawer = new TinyVGShapeDrawer(spriteBatch);
+    stage = new Stage(viewport, spriteBatch);
+    
+    Gdx.input.setInputProcessor(stage);
+    Table root = new Table();
+    root.setFillParent(true);
+    stage.addActor(root);
+    
+    TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+    tvg = assetLoader.load("logo.tvg");
+    TinyVGDrawable drawable = new TinyVGDrawable(tvg, drawer);
+    Image image = new Image(drawable);
+    image.setScaling(Scaling.fit);
+    root.add(image).grow();
+}
+```
+
+You can make it a background for a table.
+
+```java
+@Override
+public void create() {
+	spriteBatch = new SpriteBatch();
+	viewport = new ScreenViewport();
+	drawer = new TinyVGShapeDrawer(spriteBatch);
+	stage = new Stage(viewport, spriteBatch);
+	
+	Gdx.input.setInputProcessor(stage);
+	Table root = new Table();
+	root.setFillParent(true);
+	stage.addActor(root);
+	
+	TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+	tvg = assetLoader.load("pig.tvg");
+	TinyVGDrawable drawable = new TinyVGDrawable(tvg, drawer);
+	
+	Table table = new Table();
+	table.setBackground(drawable);
+	root.add(table).size(300);
+}
+```
+
+Or use it in any number of crazy ways.
+
+```java
+@Override
+public void create() {
+	spriteBatch = new SpriteBatch();
+	viewport = new ScreenViewport();
+	drawer = new TinyVGShapeDrawer(spriteBatch);
+	stage = new Stage(viewport, spriteBatch);
+	
+	Gdx.input.setInputProcessor(stage);
+	Table root = new Table();
+	root.setFillParent(true);
+	stage.addActor(root);
+	
+	TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+	tvg = assetLoader.load("pig.tvg");
+	TinyVGDrawable drawable = new TinyVGDrawable(tvg, drawer);
+	
+	sound = Gdx.audio.newSound(Gdx.files.internal("squeal.mp3"));
+	ImageButtonStyle style = new ImageButtonStyle();
+	style.imageUp = drawable;
+	style.pressedOffsetY = -5;
+	ImageButton button = new ImageButton(style);
+	root.add(button).size(200);
+	button.addListener(new ChangeListener() {
+		@Override
+		public void changed(ChangeEvent event, Actor actor) {
+			sound.play();
+		}
+	});
+}
+```
 
 To ease your implementation of using TinyVGDrawable, I have integrated TinyVG into SkinComposer. So, you would open your project, go to Project >> Drawables. Drag and drop a TVG file onto the window or go to Add >> Image File and select it from there. You can change some minor settings by clicking the plus button and choosing settings. But that’s it. You can use these with styles like any other sort of drawable.
-To use the resulting skin in your game, that is another matter. By reviewing the SkinComposer wiki, you’ll find the custom Skin loader necessary to process TinyVG files. Copy paste and changing a couple names is usually enough.
+
+![skin composer_1 42 1](https://user-images.githubusercontent.com/12948924/163684100-6867f7a2-e914-4a59-82b0-5ca40a340879.jpg)
+
+To use the resulting skin in your game, that is another matter. By reviewing the SkinComposer wiki, you’ll find the [custom Skin loader](https://github.com/raeleus/skin-composer/wiki/TinyVG) necessary to process TinyVG files. Copy paste and changing a couple names is usually enough.
 
 ## Convert to TextureRegion.
 
