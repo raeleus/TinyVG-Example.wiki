@@ -36,8 +36,99 @@ Copy these to the assets folder of our project.
 
 Now it’s just a matter of following the [setup guide](https://github.com/lyze237/gdx-TinyVG#installation) on the gdx-TinyVG page. The instructions mention setting up stencil in your configuration. I also suggest setting the number of samples as well. This provides anti-aliasing at a small performance cost. 2 is a conservative amount. Increase accordingly to taste.
 
-Scrolling up to the top of the GitHub page, we have an example to follow. It's pretty simple to plug in our own images here and render them at various sizes. We can tint the color or set alpha values. Rotate the image. Note that rotations and scalings are made from the specified origin. We can even skew the image. This is enough for a basic game. You can even plug it into an animation class.
-Remember that I said TinyVG rendering is expensive? Yes, it’s going to cost you a draw call for every line you render. Not just every image. Every. Line. That is definitely going to add up. You can limit some of the cost by disabling clip based on tvg size. That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job (tool and toolbox video). For a simple frame by frame animation, I would use Sprite and Animation (fairy and mickey mouse). For complicated animations with skins, tracks, and events I would use Spine (animated spine). For basic UI elements, TenPatch (ten eye-patches). For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
+```java
+public class Lwjgl3Launcher {
+	public static void main(String[] args) {
+		createApplication();
+	}
+
+	private static Lwjgl3Application createApplication() {
+		return new Lwjgl3Application(new Core(), getDefaultConfiguration());
+	}
+
+	private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
+		Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
+		configuration.setTitle("tinyvgexample");
+		configuration.useVsync(true);
+		configuration.setForegroundFPS(Lwjgl3ApplicationConfiguration.getDisplayMode().refreshRate);
+		configuration.setWindowedMode(640, 480);
+		configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
+		configuration.setBackBufferConfig(8, 8, 8, 8, 16, 2, 2);
+		return configuration;
+	}
+}
+```
+
+Scrolling up to the top of the GitHub page, we have an [example](https://github.com/lyze237/gdx-TinyVG#example) to follow. It's pretty simple to plug in our own images here and render them at various sizes. We can tint the color or set alpha values. Rotate the image. Note that rotations and scalings are made from the specified origin. We can even skew the image. This is enough for a basic game.
+
+```java
+@Override
+public void render() {
+	Gdx.gl.glClearColor(0.25f, 0.25f, 0.25f, 1);
+	Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+	
+	viewport.apply();
+	drawer.getBatch().setProjectionMatrix(viewport.getCamera().combined);
+	
+	drawer.setColor(1f, 0f, 0f, .5f);
+	tvg.setRotation(45f);
+	tvg.setScale(2f);
+	tvg.centerOrigin();
+	tvg.setShearX(.25f);
+	
+	drawer.getBatch().begin();
+	tvg.draw(drawer);
+	drawer.getBatch().end();
+}
+```
+
+You can even plug it into an animation class.
+
+```java
+private TinyVGShapeDrawer drawer;
+private Viewport viewport = new ScreenViewport();
+private Animation<TinyVG> animation;
+private float time;
+
+@Override
+public void create() {
+	TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+	
+	drawer = new TinyVGShapeDrawer(new SpriteBatch());
+	Array<TinyVG> frames = new Array<>();
+	for (int i = 1; i <= 22; i++) {
+		frames.add(assetLoader.load("explosion (" + i + ").tvg"));
+	}
+	
+	animation = new Animation<>(.05f, frames);
+	animation.setPlayMode(PlayMode.LOOP);
+}
+
+@Override
+public void render() {
+	Gdx.gl.glClearColor(0.25f, 0.25f, 0.25f, 1);
+	Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+	
+	viewport.apply();
+	drawer.getBatch().setProjectionMatrix(viewport.getCamera().combined);
+	
+	time += Gdx.graphics.getDeltaTime();
+	
+	drawer.getBatch().begin();
+	animation.getKeyFrame(time).draw(drawer);
+	drawer.getBatch().end();
+}
+```
+
+Remember that I said TinyVG rendering is expensive? Yes, it’s going to cost you a draw call for every line you render. Not just every image. Every. Line. That is definitely going to add up. You can limit some of the cost by disabling clip based on tvg size.
+
+```java
+tvg.setClipBasedOnTVGSize(false);
+```
+
+That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job (tool and toolbox video). For a simple frame by frame animation, I would use Sprite and Animation. For complicated animations with skins, tracks, and events I would use Spine. For basic UI elements, TenPatch. For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
+
+
 
 ## Scene2D
 
