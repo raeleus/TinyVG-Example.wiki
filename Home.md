@@ -224,18 +224,66 @@ public void create() {
 }
 ```
 
-To ease your implementation of using TinyVGDrawable, I have integrated TinyVG into SkinComposer. So, you would open your project, go to Project >> Drawables. Drag and drop a TVG file onto the window or go to Add >> Image File and select it from there. You can change some minor settings by clicking the plus button and choosing settings. But that’s it. You can use these with styles like any other sort of drawable.
+To ease your implementation of using TinyVGDrawable, I have integrated TinyVG into [Skin Composer](https://github.com/raeleus/skin-composer#readme). So, you would open your project, go to Project >> Drawables. Drag and drop a TVG file onto the window or go to Add >> Image File and select it from there. You can change some minor settings by clicking the plus button and choosing settings. But that’s it. You can use these with styles like any other sort of drawable.
 
 ![skin composer_1 42 1](https://user-images.githubusercontent.com/12948924/163684100-6867f7a2-e914-4a59-82b0-5ca40a340879.jpg)
 
-To use the resulting skin in your game, that is another matter. By reviewing the SkinComposer wiki, you’ll find the [custom Skin loader](https://github.com/raeleus/skin-composer/wiki/TinyVG) necessary to process TinyVG files. Copy paste and changing a couple names is usually enough.
+To use the resulting skin in your game, that is another matter. By reviewing the Skin Composer wiki, you’ll find the [custom Skin loader](https://github.com/raeleus/skin-composer/wiki/TinyVG) necessary to process TinyVG files. Copy paste and changing a couple names is usually enough.
 
 ## Convert to TextureRegion.
 
 So, I still haven’t convinced you to switch over to TinyVG ehh? You’re already squeezing out as much horsepower from libGDX as you can and you can’t afford to spare even a few frames per second. I get it. I’m right there with you. So, there’s another way to approach the use of this lib. Take the TinyVG and render it to a FrameBuffer. This way you have the advantage of infinitely scalable graphics and the speed of basic Textures. See the TinyVGIO class and use toTextureRegion as you see fit. The overloaded method that takes a number for supersamplingPasses controls the amount of anti-aliasing in the resulting image. Use this as you wish in your game.
 
+```java
+textureRegion = TinyVGIO.toTextureRegion(tvg, drawer, 4);
+```
+
 Similar classes have also been created for use with Scene2D as well. TinyVGRegionDrawable is the associated class that you will use. It works just like before, but you must manually call update to re-render the backing texture region so it won’t look stretched when you resize a widget. And you can’t just call update every single frame because that will slow your game down to a crawl. You have to be smart and only update when layout is called on your widget.
 
+```java
+@Override
+public void create() {
+	spriteBatch = new SpriteBatch();
+	viewport = new ScreenViewport();
+	drawer = new TinyVGShapeDrawer(spriteBatch);
+	stage = new Stage(viewport, spriteBatch);
+	
+	Gdx.input.setInputProcessor(stage);
+	Table root = new Table();
+	root.setFillParent(true);
+	stage.addActor(root);
+	
+	TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+	tvg = assetLoader.load("pig.tvg");
+	TinyVGRegionDrawable drawable = new TinyVGRegionDrawable(tvg, drawer, 4);
+	
+	Image image = new Image(drawable);
+	image.setScaling(Scaling.fit);
+	root.add(image).grow();
+	drawable.update(100, 100);
+}
+```
+
 If that’s too much for you to track, there is a special Image class called TinyVGRegionImage that will handle it all for you. You pass in the same parameters as before and use it just like a regular Image, but it will automatically resize when necessary. You still have to use this in a smart way though. Users that resize windows will experience an incredible slow down. That’s because the Image is being asked to layout every single frame while the mouse is dragging the window to be larger. Either turn off autoRedrawing or simply use TinyVGRegionImage in a parent that doesn’t resize.
+
+```java
+@Override
+public void create() {
+	spriteBatch = new SpriteBatch();
+	viewport = new ScreenViewport();
+	drawer = new TinyVGShapeDrawer(spriteBatch);
+	stage = new Stage(viewport, spriteBatch);
+	
+	Gdx.input.setInputProcessor(stage);
+	Table root = new Table();
+	root.setFillParent(true);
+	stage.addActor(root);
+	
+	TinyVGAssetLoader assetLoader = new TinyVGAssetLoader();
+	tvg = assetLoader.load("pig.tvg");
+	TinyVGRegionImage image = new TinyVGRegionImage(tvg, drawer, 4);
+	root.add(image).grow();
+}
+```
 
 That’s all I have for TinyVG. I’m really grateful to Lyze and the rest of the libGDX community for continuing to improve this framework in truly valuable ways. Stay tuned for other developments in the third party scene.
