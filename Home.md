@@ -10,6 +10,8 @@ Ahh yes, most of you are familiar with the SVG format as a way to save vector gr
 
 Thankfully, we have a solution now. [TinyVG](https://tinyvg.tech/) is a new file format that is a great alternative to SVG. The files are smaller and the format is much simpler. I often find that SVG is unreliable in the various programs I use them in: sometimes lines don’t render, maybe the format is incompatible, it’s a crapshoot. Did you know that SVG is Turing Complete? How bizarre! Anyway, you can easily convert an SVG to TVG, then copy that into your project. We can thank Lyze from the libGDX Discord for creating [gdx-TinyVG](https://github.com/lyze237/gdx-TinyVG#gdx-tinyvg) to bring TVG rendering to libGDX. It’s a really slick lib built on top of ShapeDrawer.
 
+## Assets
+
 Let’s step through the entire process to get some vector art into our games. I’m accustomed to using Illustrator, and that’s what I’ll be using for my demonstration, but it’s quite costly with a monthly subscription fee. How shameful of Adobe, being a leader in the industry and leveraging that against us poor artists. Well, feel free to use alternatives like [InkScape](https://inkscape.org/) or [Affinity Designer](https://affinity.serif.com/en-us/designer/).
 
 Let’s go ahead and draw a very basic illustration. With the brush tool, we can create a rather simple piggy in no time.
@@ -22,24 +24,34 @@ Keep in mind that sophisticated, complex drawings with many points are more expe
 
 Though, you do still have to be mindful of the limitations of gdx-TinyVG. Lines of any kind render perfectly fine, however for colors it only supports flat, linear, and radial gradients with two control points only.
 
+![gradient](https://user-images.githubusercontent.com/12948924/163681808-e02e6908-1d83-4985-95cc-8275cdd7a678.svg)
+
 We’ll export these as SVG files because Illustrator does not have a TinyVG plugin yet. That’s fine. We’ll open up [Lyze’s web-based convertor](https://svgtotvg.herokuapp.com/) and upload these files. Perfection.
 
 [assets.zip](https://github.com/raeleus/TinyVG-Example/files/8500199/assets.zip)
 
 Copy these to the assets folder of our project.
-Now it’s just a matter of following the setup guide on the gdx-TinyVG page. The instructions mention setting up stencil in your configuration. I also suggest setting the number of samples as well. This provides anti-aliasing at a small performance cost. 2 is a conservative amount. Increase accordingly to taste.
+
+## Implementing TinyVG
+
+Now it’s just a matter of following the [setup guide](https://github.com/lyze237/gdx-TinyVG#installation) on the gdx-TinyVG page. The instructions mention setting up stencil in your configuration. I also suggest setting the number of samples as well. This provides anti-aliasing at a small performance cost. 2 is a conservative amount. Increase accordingly to taste.
 
 Scrolling up to the top of the GitHub page, we have an example to follow. It's pretty simple to plug in our own images here and render them at various sizes. We can tint the color or set alpha values. Rotate the image. Note that rotations and scalings are made from the specified origin. We can even skew the image. This is enough for a basic game. You can even plug it into an animation class.
 Remember that I said TinyVG rendering is expensive? Yes, it’s going to cost you a draw call for every line you render. Not just every image. Every. Line. That is definitely going to add up. You can limit some of the cost by disabling clip based on tvg size. That may work for you, but depending on how your TinyVG was constructed, that may result in weird graphical errors. And the bottom line is it will never be as fast as just drawing basic texture regions. I don’t think that’s a huge issue though. It’s a toolbox. Choose the best tool for the job (tool and toolbox video). For a simple frame by frame animation, I would use Sprite and Animation (fairy and mickey mouse). For complicated animations with skins, tracks, and events I would use Spine (animated spine). For basic UI elements, TenPatch (ten eye-patches). For logos and title images I would use a TinyVG. Menus don’t really have a lot of pressure to have high framerates.
+
+## Scene2D
 
 So, to implement TinyVG in your Scene2D UI menus, you’ll need to use the TinyVGDrawable. Constructing one is very simple. Just make your TinyVG instance and pass in the ShapeDrawer. You can now use this Drawable in any sort of widget you want. Place it in an Image class if it’s a logo. You can make it a background for a table. Or use it in any number of crazy ways.
 
 To ease your implementation of using TinyVGDrawable, I have integrated TinyVG into SkinComposer. So, you would open your project, go to Project >> Drawables. Drag and drop a TVG file onto the window or go to Add >> Image File and select it from there. You can change some minor settings by clicking the plus button and choosing settings. But that’s it. You can use these with styles like any other sort of drawable.
 To use the resulting skin in your game, that is another matter. By reviewing the SkinComposer wiki, you’ll find the custom Skin loader necessary to process TinyVG files. Copy paste and changing a couple names is usually enough.
 
+## Convert to TextureRegion.
+
 So, I still haven’t convinced you to switch over to TinyVG ehh? You’re already squeezing out as much horsepower from libGDX as you can and you can’t afford to spare even a few frames per second. I get it. I’m right there with you. So, there’s another way to approach the use of this lib. Take the TinyVG and render it to a FrameBuffer. This way you have the advantage of infinitely scalable graphics and the speed of basic Textures. See the TinyVGIO class and use toTextureRegion as you see fit. The overloaded method that takes a number for supersamplingPasses controls the amount of anti-aliasing in the resulting image. Use this as you wish in your game.
 
 Similar classes have also been created for use with Scene2D as well. TinyVGRegionDrawable is the associated class that you will use. It works just like before, but you must manually call update to re-render the backing texture region so it won’t look stretched when you resize a widget. And you can’t just call update every single frame because that will slow your game down to a crawl. You have to be smart and only update when layout is called on your widget.
 
 If that’s too much for you to track, there is a special Image class called TinyVGRegionImage that will handle it all for you. You pass in the same parameters as before and use it just like a regular Image, but it will automatically resize when necessary. You still have to use this in a smart way though. Users that resize windows will experience an incredible slow down. That’s because the Image is being asked to layout every single frame while the mouse is dragging the window to be larger. Either turn off autoRedrawing or simply use TinyVGRegionImage in a parent that doesn’t resize.
+
 That’s all I have for TinyVG. I’m really grateful to Lyze and the rest of the libGDX community for continuing to improve this framework in truly valuable ways. Stay tuned for other developments in the third party scene.
