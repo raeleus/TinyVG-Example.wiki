@@ -1,13 +1,32 @@
-Vector art. It’s very much like a martial art, except that it involves graphics created from points, curves, and shapes. And it doesn’t involve smacking people in the face. Or Steven Seagal sitting down menacingly in every other scene. Actually, it’s nothing like a martial art at all. What am I talking about here?
+# GDX-TinyVG
+
+Vector art. It’s very much like a martial art, except that it involves graphics created from points, curves, and shapes. And it doesn’t involve smacking people in the face. Or Steven Segall sitting down menacingly in every other scene. Actually, it’s nothing like a martial art at all. What am I talking about here?
+
+![segall_1 3 1](https://user-images.githubusercontent.com/12948924/163681151-695a0184-e4ff-4878-b963-caeb16dfb167.jpg)
 
 Ahh yes, most of you are familiar with the SVG format as a way to save vector graphics from Illustrator, Inkscape, and the like. You also should know that libGDX famously does not have a way to render SVG files. That’s a shame because it solves the problem of scaling. When you scale up a raster or texture based image, you get some blurriness. That might not be a problem for the screen you’re developing from, but think about all the different types of screens and devices there are out there: 4K, 8K, Retina, hiDPI. The trend is for bigger screens AND higher resolutions on small ones.
 
-Thankfully, we have a solution now. TinyVG is a new file format that is a great alternative to SVG. The files are smaller and the format is much simpler. I often find that SVG is unreliable in the various programs I use them in: sometimes lines don’t render, maybe the format is incompatible, it’s a crapshoot. Did you know that SVG is Turing Complete? How bizarre! Anyway, you can easily convert an SVG to TVG, then copy that into your project. We can thank Lyze from the libGDX Discord for creating gdx-TinyVG to bring TVG rendering to libGDX. It’s a really slick lib built on top of ShapeDrawer.
+![YouTube Thumbnail](https://user-images.githubusercontent.com/12948924/163681222-e79f1b42-7e49-42ff-9552-6820e11edc06.jpg)
 
-Let’s step through the entire process to get some vector art into our games. I’m accustomed to using Illustrator, and that’s what I’ll be using for my demonstration, but it’s quite costly with a monthly subscription cost. How shameful of Adobe, being a leader in the industry and leveraging that against us poor artists. Well, feel free to use alternatives like InkScape or Affinity Designer.
-Let’s go ahead and draw a very basic illustration. With the brush tool, we can create a rather simple piggy in no time. Keep in mind that sophisticated, complex drawings with many points are more expensive to render because every point, every polygon needs to be drawn one after the other every single frame. I give you this warning as a developer, but as an artist I really don’t want to be restricted by arbitrary technical limitations. With this in mind, I say go whole hog. Make your complex logo or character. Though, you do still have to be mindful of the limitations of gdx-TinyVG. Lines of any kind render perfectly fine, however for colors it only supports flat, linear, and radial gradients with two control points only.
+Thankfully, we have a solution now. [TinyVG](https://tinyvg.tech/) is a new file format that is a great alternative to SVG. The files are smaller and the format is much simpler. I often find that SVG is unreliable in the various programs I use them in: sometimes lines don’t render, maybe the format is incompatible, it’s a crapshoot. Did you know that SVG is Turing Complete? How bizarre! Anyway, you can easily convert an SVG to TVG, then copy that into your project. We can thank Lyze from the libGDX Discord for creating [gdx-TinyVG](https://github.com/lyze237/gdx-TinyVG#gdx-tinyvg) to bring TVG rendering to libGDX. It’s a really slick lib built on top of ShapeDrawer.
 
-We’ll export these as SVG files because Illustrator does not have a TinyVG plugin yet. That’s fine. We’ll open up Lyze’s web-based convertor and upload these files. Perfection. Copy these to the assets folder of our project.
+Let’s step through the entire process to get some vector art into our games. I’m accustomed to using Illustrator, and that’s what I’ll be using for my demonstration, but it’s quite costly with a monthly subscription fee. How shameful of Adobe, being a leader in the industry and leveraging that against us poor artists. Well, feel free to use alternatives like [InkScape](https://inkscape.org/) or [Affinity Designer](https://affinity.serif.com/en-us/designer/).
+
+Let’s go ahead and draw a very basic illustration. With the brush tool, we can create a rather simple piggy in no time.
+
+![pig](https://user-images.githubusercontent.com/12948924/163681622-305c46d6-2bce-49dd-aa18-d07027f14fc8.svg)
+
+Keep in mind that sophisticated, complex drawings with many points are more expensive to render because every point, every polygon needs to be drawn one after the other every single frame. I give you this warning as a developer, but as an artist I really don’t want to be restricted by arbitrary technical limitations. With this in mind, I say go whole hog. Make your complex logo or character.
+
+![logo](https://user-images.githubusercontent.com/12948924/163681666-316f2542-15d2-479a-92be-129961f15ba6.svg)
+
+Though, you do still have to be mindful of the limitations of gdx-TinyVG. Lines of any kind render perfectly fine, however for colors it only supports flat, linear, and radial gradients with two control points only.
+
+We’ll export these as SVG files because Illustrator does not have a TinyVG plugin yet. That’s fine. We’ll open up [Lyze’s web-based convertor](https://svgtotvg.herokuapp.com/) and upload these files. Perfection.
+
+[assets.zip](https://github.com/raeleus/TinyVG-Example/files/8500199/assets.zip)
+
+Copy these to the assets folder of our project.
 Now it’s just a matter of following the setup guide on the gdx-TinyVG page. The instructions mention setting up stencil in your configuration. I also suggest setting the number of samples as well. This provides anti-aliasing at a small performance cost. 2 is a conservative amount. Increase accordingly to taste.
 
 Scrolling up to the top of the GitHub page, we have an example to follow. It's pretty simple to plug in our own images here and render them at various sizes. We can tint the color or set alpha values. Rotate the image. Note that rotations and scalings are made from the specified origin. We can even skew the image. This is enough for a basic game. You can even plug it into an animation class.
