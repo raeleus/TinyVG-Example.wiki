@@ -30,7 +30,7 @@ Though, you do still have to be mindful of the limitations of gdx-TinyVG. Lines 
 
 ![gradient](https://user-images.githubusercontent.com/12948924/163681808-e02e6908-1d83-4985-95cc-8275cdd7a678.svg)
 
-We’ll export these as SVG files because Illustrator does not have a TinyVG plugin yet. That’s fine. We’ll open up [Lyze’s web-based convertor](https://svgtotvg.herokuapp.com/) and upload these files. Perfection.
+We’ll export these as SVG files because Illustrator does not have a TinyVG plugin yet. That’s fine. We’ll open up [Lyze’s web-based convertor](https://svg-to-tvg-server.fly.dev/) and upload these files. Perfection.
 
 [assets.zip](https://github.com/raeleus/TinyVG-Example/files/8500199/assets.zip)
 
